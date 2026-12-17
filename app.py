@@ -254,6 +254,7 @@ def upload():
     results = []
     csv_rows = []
     for index, (grade, risk) in enumerate(predictions):
+        student_id = student_ids[index] if student_ids else None
         if not student_id:
             student_id = f"Student {index + 1}"
         if student_id.lstrip().startswith(("=", "+", "-", "@")):
