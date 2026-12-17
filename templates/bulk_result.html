@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bulk Predictions | Student Performance Predictor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <main class="container py-5">
+        <section class="card panel-card">
+            <div class="card-body p-4 p-md-5">
+                <p class="eyebrow mb-2">BATCH REPORT</p>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <div>
+                        <h1 class="h2 mb-1">Bulk prediction results</h1>
+                        <p class="text-secondary mb-0">{{ results|length }} student predictions</p>
+                    </div>
+                    <a class="btn btn-success" href="{{ url_for('download_results', token=download_token) }}">Download results as CSV</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Student ID</th>
+                                <th scope="col">Predicted Grade</th>
+                                <th scope="col">Risk Level</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for result in results %}
+                            <tr>
+                                <td>{{ result.student_id }}</td>
+                                <td>{{ "%.1f"|format(result.predicted_grade) }}</td>
+                                <td>
+                                    {% if result.risk_level == "High Risk" %}
+                                        {% set badge_class = "text-bg-danger" %}
+                                    {% elif result.risk_level == "Medium Risk" %}
+                                        {% set badge_class = "text-bg-warning" %}
+                                    {% else %}
+                                        {% set badge_class = "text-bg-success" %}
+                                    {% endif %}
+                                    <span class="badge {{ badge_class }}">{{ result.risk_level }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <a class="btn btn-outline-primary mt-2" href="{{ url_for('index') }}">Predict More Students</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

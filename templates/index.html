@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Performance Prediction System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <header class="site-header py-4">
+        <div class="container">
+            <p class="eyebrow mb-2">EARLY SUPPORT • BETTER OUTCOMES</p>
+            <h1 class="display-6 fw-bold mb-2">Student Performance Prediction System</h1>
+            <p class="mb-0 text-secondary">Estimate course performance and identify students who may benefit from early support.</p>
+        </div>
+    </header>
+
+    <main class="container py-4">
+        {% if error %}
+        <div class="alert alert-danger" role="alert">{{ error }}</div>
+        {% endif %}
+
+        {% if metrics %}
+        <section class="card panel-card mb-4" aria-labelledby="model-info-title">
+            <div class="card-body">
+                <h2 class="h5 mb-3" id="model-info-title">Model Evaluation</h2>
+                <div class="row g-3">
+                    <div class="col-4"><div class="metric-tile"><span>R² Score</span><strong>{{ "%.3f"|format(metrics.r2) }}</strong></div></div>
+                    <div class="col-4"><div class="metric-tile"><span>RMSE</span><strong>{{ "%.2f"|format(metrics.rmse) }}</strong></div></div>
+                    <div class="col-4"><div class="metric-tile"><span>MAE</span><strong>{{ "%.2f"|format(metrics.mae) }}</strong></div></div>
+                </div>
+                <p class="small text-secondary mt-3 mb-0">Metrics are calculated on the model's held-out test split.</p>
+            </div>
+        </section>
+        {% endif %}
+
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-7">
+                <section class="card panel-card">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+                            <div>
+                                <h2 class="h4 mb-1">Predict one student</h2>
+                                <p class="text-secondary mb-0">Enter current attendance, marks, and study habits.</p>
+                            </div>
+                            <button class="btn btn-outline-primary btn-sm flex-shrink-0" id="sample-button" type="button">Load Sample Student</button>
+                        </div>
+                        <form action="{{ url_for('predict') }}" method="post">
+                            <div class="row g-3">
+                                {% for field, bounds in feature_ranges.items() %}
+                                <div class="col-md-6">
+                                    <label class="form-label" for="{{ field }}">{{ feature_labels[field] }}</label>
+                                    <input
+                                        class="form-control"
+                                        id="{{ field }}"
+                                        name="{{ field }}"
+                                        type="number"
+                                        min="{{ bounds[0] }}"
+                                        max="{{ bounds[1] }}"
+                                        step="any"
+                                        value="{{ form_values.get(field, '') }}"
+                                        required>
+                                    <div class="form-text">Allowed: {{ bounds[0] }}–{{ bounds[1] }}</div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <button class="btn btn-primary mt-4" type="submit">Predict Final Grade</button>
+                        </form>
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-lg-5">
+                <section class="card panel-card">
+                    <div class="card-body p-4">
+                        <h2 class="h4 mb-1">Bulk CSV prediction</h2>
+                        <p class="text-secondary">Upload a CSV to predict multiple students at once.</p>
+                        <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+                            <label class="form-label" for="student-csv">Student data CSV</label>
+                            <input class="form-control" id="student-csv" name="file" type="file" accept=".csv,text/csv" required>
+                            <button class="btn btn-outline-primary mt-3" type="submit">Upload and Predict</button>
+                        </form>
+                        <hr>
+                        <p class="small mb-2">Required CSV headers:</p>
+                        <code class="small csv-columns">attendance_percent, internal_marks, study_hours_per_week, assignment_completion_rate, previous_gpa, part_time_job_hours, sleep_hours_per_night</code>
+                        <p class="small text-secondary mt-2 mb-0">An optional <code>student_id</code> column is displayed in the results. Maximum upload size: 5 MB.</p>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const sampleStudent = {
+            attendance_percent: 88,
+            internal_marks: 76,
+            study_hours_per_week: 12,
+            assignment_completion_rate: 90,
+            previous_gpa: 3.2,
+            part_time_job_hours: 5,
+            sleep_hours_per_night: 7.5
+        };
+        document.getElementById("sample-button").addEventListener("click", () => {
+            for (const [field, value] of Object.entries(sampleStudent)) {
+                document.getElementById(field).value = value;
+            }
+        });
+    </script>
+</body>
+</html>
